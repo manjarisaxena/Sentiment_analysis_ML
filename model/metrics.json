@@ -1,0 +1,11 @@
+{
+  "test_accuracy": 0.6275,
+  "n_train": 200,
+  "n_test": 51,
+  "n_total": 251,
+  "label_map": {
+    "0": "Negative",
+    "1": "Positive",
+    "2": "Neutral"
+  }
+}

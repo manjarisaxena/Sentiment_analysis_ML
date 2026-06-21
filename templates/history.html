@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}History — ReviewPulse{% endblock %}
+{% block content %}
+
+<section class="dash-head">
+  <div class="container">
+    <div class="eyebrow">Your activity</div>
+    <h1 style="font-size:28px; margin:14px 0 6px;">Analysis history</h1>
+    <p style="color:var(--text-dim);">Everything you've analyzed with ReviewPulse, saved to your account.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+
+    <div class="history-section">
+      <h2>📄 CSV batches</h2>
+      {% if batches %}
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="history-table">
+              <thead><tr><th>File</th><th>Rows</th><th>Positive</th><th>Neutral</th><th>Negative</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for b in batches %}
+                <tr>
+                  <td>{{ b.filename }}</td>
+                  <td>{{ b.total_rows }}</td>
+                  <td style="color:var(--positive)">{{ b.positive_pct }}%</td>
+                  <td style="color:var(--neutral)">{{ b.neutral_pct }}%</td>
+                  <td style="color:var(--negative)">{{ b.negative_pct }}%</td>
+                  <td>{{ b.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:var(--text-faint); font-size:14px;">No CSV batches analyzed yet. <a href="{{ url_for('dashboard') }}" style="color:var(--positive)">Try the dashboard →</a></p>
+      {% endif %}
+    </div>
+
+    <div class="history-section">
+      <h2>💬 Single-text analyses</h2>
+      {% if analyses %}
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="history-table">
+              <thead><tr><th>Text</th><th>Sentiment</th><th>Confidence</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for a in analyses %}
+                <tr>
+                  <td class="text-cell">{{ a.text[:140] }}{% if a.text|length > 140 %}…{% endif %}</td>
+                  <td><span class="badge {{ a.label }}">{{ a.label }}</span></td>
+                  <td>{{ (a.confidence * 100) | round(1) }}%</td>
+                  <td>{{ a.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:var(--text-faint); font-size:14px;">No analyses yet. <a href="{{ url_for('home') }}" style="color:var(--positive)">Try the live demo →</a></p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

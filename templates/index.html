@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow"><span class="pulse-dot"></span> Live ML inference</div>
+    <h1>Know what people <span class="grad">really</span> feel<br>about your product.</h1>
+    <p class="hero-sub">Paste any review, comment, or feedback below. ReviewPulse runs it through a
+      TF-IDF + Support Vector Machine pipeline trained on real customer reviews and tells you the
+      sentiment instantly — positive, negative, or neutral.</p>
+
+    <div class="analyzer">
+      <div class="analyzer-head">
+        <span class="label">Try it now</span>
+        <span class="label" id="charCountWrap"><span class="char-count" id="charCount">0 / 5000</span></span>
+      </div>
+      <textarea id="reviewInput" class="analyzer-input" maxlength="5000"
+        placeholder="e.g. The shoes are super comfortable but delivery took way longer than promised..."></textarea>
+
+      <div class="chip-row">
+        <span class="chip" data-sample="Absolutely love this, best purchase I've made all year!">😍 Glowing review</span>
+        <span class="chip" data-sample="It's okay I guess, does the job but nothing special.">😐 Mixed feelings</span>
+        <span class="chip" data-sample="Terrible quality, broke after two days. Waste of money.">😡 Angry complaint</span>
+        <span class="chip" data-sample="Delivery was late but the product itself is genuinely great quality.">🤔 Mixed signals</span>
+      </div>
+
+      <div class="analyzer-actions">
+        <button class="btn btn-primary" id="analyzeBtn">Analyze sentiment</button>
+        <span class="char-count" id="statusText"></span>
+      </div>
+
+      <div class="result" id="resultBox">
+        <div class="result-top">
+          <span class="result-emoji" id="resultEmoji">😀</span>
+          <div>
+            <div class="result-label" id="resultLabel">Positive</div>
+            <div class="result-conf" id="resultConf">92% confidence</div>
+          </div>
+        </div>
+
+        <div class="meter">
+          <div class="meter-marker" id="meterMarker" style="left:50%"></div>
+        </div>
+        <div class="meter-labels"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
+
+        <div class="bars">
+          <div class="bar-row">
+            <span class="bname">Negative</span>
+            <div class="bar-track"><div class="bar-fill Negative" id="barNeg"></div></div>
+            <span class="bval" id="valNeg">0%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bname">Neutral</span>
+            <div class="bar-track"><div class="bar-fill Neutral" id="barNeu"></div></div>
+            <span class="bval" id="valNeu">0%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bname">Positive</span>
+            <div class="bar-track"><div class="bar-fill Positive" id="barPos"></div></div>
+            <span class="bval" id="valPos">0%</span>
+          </div>
+        </div>
+
+        <div class="signal-note">💾 Saved to your analysis history{% if not user %} once you <a href="{{ url_for('login') }}" style="color:var(--positive)">log in</a>{% endif %}.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">How it works</div>
+      <h2>From raw text to sentiment in milliseconds</h2>
+      <p>A classic, explainable NLP pipeline — no black-box API calls, runs entirely on this server.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Clean &amp; normalize</h3>
+        <p>Text is lowercased, stripped of URLs/HTML/punctuation, ready for vectorization.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>TF-IDF vectorization</h3>
+        <p>Unigrams and bigrams are weighted by term frequency–inverse document frequency.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Calibrated SVM scoring</h3>
+        <p>A Linear SVM (class-balanced, probability-calibrated) classifies and scores confidence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Tech stack</div>
+      <h2>Built with a practical, production-style stack</h2>
+    </div>
+    <div class="stack-row">
+      <span class="stack-badge">Flask</span>
+      <span class="stack-badge">scikit-learn</span>
+      <span class="stack-badge">TF-IDF</span>
+      <span class="stack-badge">LinearSVC</span>
+      <span class="stack-badge">SQLAlchemy + SQLite</span>
+      <span class="stack-badge">Pandas</span>
+      <span class="stack-badge">Chart.js</span>
+      <span class="stack-badge">REST API</span>
+    </div>
+  </div>
+</section>
+
+<div class="cta-band">
+  <h2>Want to analyze a whole dataset at once?</h2>
+  <p>Upload a CSV of reviews and get an instant sentiment dashboard with charts and keywords.</p>
+  {% if user %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+  {% else %}
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Create a free account</a>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>
+{% endblock %}

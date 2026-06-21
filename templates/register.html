@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign up — ReviewPulse{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="sub">Free — track your analysis history and upload datasets.</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" required placeholder="Manjari Saxena">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="At least 6 characters">
+      </div>
+      <div class="field">
+        <label for="cpassword">Confirm password</label>
+        <input type="password" id="cpassword" name="cpassword" required placeholder="Re-enter password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <div class="auth-foot">Already have an account? <a href="{{ url_for('login') }}" style="color:var(--positive)">Log in</a></div>
+  </div>
+</div>
+{% endblock %}

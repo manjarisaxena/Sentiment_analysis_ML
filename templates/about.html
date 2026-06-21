@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}About & API — ReviewPulse{% endblock %}
+{% block content %}
+
+<section class="dash-head">
+  <div class="container">
+    <div class="eyebrow">Under the hood</div>
+    <h1 style="font-size:30px; margin:14px 0 6px;">About ReviewPulse &amp; the REST API</h1>
+    <p style="color:var(--text-dim); max-width:600px;">A from-scratch sentiment engine — no third-party AI API calls. Here's how it's built and how to use it programmatically.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+
+    <div class="cards-3" style="margin-bottom:40px;">
+      <div class="metric-card">
+        <div class="num">{{ (metrics.test_accuracy * 100) | round(1) if metrics.test_accuracy else '—' }}%</div>
+        <div class="lbl">Held-out test accuracy</div>
+      </div>
+      <div class="metric-card">
+        <div class="num">{{ metrics.n_total or '—' }}</div>
+        <div class="lbl">Training examples</div>
+      </div>
+      <div class="metric-card">
+        <div class="num">3</div>
+        <div class="lbl">Sentiment classes</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="eyebrow">Model</div>
+      <h2>TF-IDF + Calibrated Linear SVM</h2>
+      <p>Text is cleaned (lowercased, URLs/HTML/punctuation stripped), vectorized with TF-IDF (unigrams + bigrams, English stop words removed), then classified with a class-balanced Linear SVM wrapped in probability calibration so confidence scores are meaningful.</p>
+    </div>
+
+    <div class="section-head">
+      <div class="eyebrow">REST API</div>
+      <h2>Use ReviewPulse from your own code</h2>
+      <p>No API key required for this demo deployment. Send a POST request with JSON.</p>
+    </div>
+
+    <div class="endpoint-card">
+      <div><span class="endpoint-method">POST</span><span class="endpoint-path">/api/analyze</span></div>
+      <p style="color:var(--text-dim); font-size:13.5px; margin:10px 0;">Analyze a single piece of text.</p>
+      <div class="code-block">curl -X POST {{ request.url_root }}api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "This product is amazing!"}'
+
+# Response
+{
+  "label": "Positive",
+  "emoji": "😀",
+  "confidence": 0.91,
+  "scores": {"Negative": 0.03, "Positive": 0.91, "Neutral": 0.06},
+  "polarity": 94.0
+}</div>
+    </div>
+
+    <div class="endpoint-card">
+      <div><span class="endpoint-method">POST</span><span class="endpoint-path">/api/batch</span></div>
+      <p style="color:var(--text-dim); font-size:13.5px; margin:10px 0;">Analyze up to 200 texts in one request.</p>
+      <div class="code-block">curl -X POST {{ request.url_root }}api/batch \
+  -H "Content-Type: application/json" \
+  -d '{"texts": ["Great product!", "Terrible service.", "It was okay."]}'
+
+# Response
+{
+  "results": [...],
+  "summary": {"Positive": 33.33, "Negative": 33.33, "Neutral": 33.34},
+  "total": 3
+}</div>
+    </div>
+
+    <div class="endpoint-card">
+      <div><span class="endpoint-method">GET</span><span class="endpoint-path">/api/health</span></div>
+      <p style="color:var(--text-dim); font-size:13.5px; margin:10px 0;">Health check — confirms the model is loaded.</p>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

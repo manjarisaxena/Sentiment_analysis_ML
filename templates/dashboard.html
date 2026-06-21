@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ReviewPulse{% endblock %}
+{% block content %}
+
+<section class="dash-head">
+  <div class="container">
+    <div class="eyebrow">Batch analysis</div>
+    <h1 style="font-size:30px; margin:14px 0 6px;">Upload a CSV, get a full sentiment dashboard</h1>
+    <p style="color:var(--text-dim); max-width:560px;">Drop in any CSV with a text column (reviews, comments, feedback) and ReviewPulse will classify every row and visualize the results.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:28px;">
+  <div class="container">
+
+    <div class="upload-card" id="uploadCard">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".csv" style="display:none;">
+        <div class="dz-title">📂 Drop your CSV here or click to browse</div>
+        <div class="dz-sub">Max 8MB · text column auto-detected</div>
+      </div>
+
+      <div class="column-picker" id="columnPicker">
+        <label style="font-size:13px; color:var(--text-dim); display:block; margin-bottom:6px;">Confirm which column contains the review text:</label>
+        <select id="columnSelect"></select>
+        <button class="btn btn-primary btn-sm" id="confirmColumnBtn" style="margin-top:10px;">Analyze this column</button>
+      </div>
+
+      <div class="upload-divider">or</div>
+      <button class="btn btn-ghost btn-block" id="sampleBtn">🐾 Use sample dataset (Amazon shoe reviews)</button>
+
+      <div id="uploadStatus" style="margin-top:14px; font-size:13.5px; color:var(--text-dim);"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <div class="big">📊</div>
+      <p>Upload a CSV or try the sample dataset to see your dashboard come to life.</p>
+    </div>
+
+    <div id="dashboardResults" style="display:none;">
+
+      <div class="kpi-row">
+        <div class="metric-card">
+          <div class="num" id="kpiTotal">0</div>
+          <div class="lbl">Total reviews</div>
+        </div>
+        <div class="metric-card pos">
+          <div class="num" id="kpiPos">0%</div>
+          <div class="lbl">Positive</div>
+        </div>
+        <div class="metric-card neu">
+          <div class="num" id="kpiNeu">0%</div>
+          <div class="lbl">Neutral</div>
+        </div>
+        <div class="metric-card neg">
+          <div class="num" id="kpiNeg">0%</div>
+          <div class="lbl">Negative</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-card">
+          <h3>Sentiment distribution</h3>
+          <div class="chart-wrap"><canvas id="donutChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Average rating by sentiment</h3>
+          <div class="chart-wrap"><canvas id="ratingChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="keyword-row">
+        <div class="keyword-card pos">
+          <h3>🟢 Top words — Positive</h3>
+          <div class="keyword-cloud" id="kwPositive"></div>
+        </div>
+        <div class="keyword-card neu">
+          <h3>🟡 Top words — Neutral</h3>
+          <div class="keyword-cloud" id="kwNeutral"></div>
+        </div>
+        <div class="keyword-card neg">
+          <h3>🔴 Top words — Negative</h3>
+          <div class="keyword-cloud" id="kwNegative"></div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <input type="text" id="searchInput" placeholder="Search reviews...">
+          <select id="filterSelect">
+            <option value="all">All sentiments</option>
+            <option value="Positive">Positive only</option>
+            <option value="Neutral">Neutral only</option>
+            <option value="Negative">Negative only</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table class="results-table">
+            <thead>
+              <tr><th>Review</th><th>Sentiment</th><th>Confidence</th></tr>
+            </thead>
+            <tbody id="resultsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
